@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>우리동네 교통망 - 데모</title>
+  <style>
+    /* 전체 배경 및 폰트 설정 (웹 폰트 추가 및 바탕색 하늘색 톤으로 변경) */
+    body { 
+      font-family: 'Pretendard', 'Malgun Gothic', sans-serif; 
+      background-color: #f0f4f8; 
+      margin: 0; 
+      padding: 20px; 
+      color: #334155;
+    }
+    
+    /* 메인 컨테이너 (흰색 배경, 부드러운 그림자) */
+    .container { 
+      max-width: 600px; 
+      margin: 0 auto; 
+      background: #ffffff; 
+      padding: 30px 25px; 
+      border-radius: 16px; 
+      box-shadow: 0 10px 25px rgba(26, 54, 93, 0.08); 
+    }
+    
+    /* 제목 및 부제목 (남색 포인트) */
+    h2 { 
+      text-align: center; 
+      color: #1A365D; 
+      font-weight: 800; 
+      margin-top: 10px;
+    }
+    .subtitle { 
+      text-align: center; 
+      color: #64748b; 
+      font-size: 0.95em; 
+      margin-bottom: 25px; 
+    }
+    
+    /* 탭 메뉴 디자인 */
+    .tabs { 
+      display: flex; 
+      margin-bottom: 25px; 
+      gap: 4px; 
+    }
+    .tab { 
+      flex: 1; 
+      text-align: center; 
+      padding: 14px 10px; 
+      background: #e0f2fe; /* 연한 하늘색 */
+      border-radius: 12px 12px 0 0; 
+      font-weight: bold; 
+      color: #1A365D; 
+      cursor: pointer; 
+      transition: all 0.3s ease;
+    }
+    .tab.active { 
+      background: #1A365D; /* 남색 */
+      color: #ffffff; 
+    }
+    
+    .section { display: none; }
+    .section.active { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* 입력 폼 디자인 */
+    input, select { 
+      width: 100%; 
+      padding: 14px; 
+      margin: 6px 0 16px 0; 
+      border: 1px solid #bae6fd; /* 하늘색 테두리 */
+      border-radius: 10px; 
+      box-sizing: border-box; 
+      font-size: 1em; 
+      background-color: #f8fafc;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, select:focus { 
+      border-color: #3b82f6; 
+      outline: none; 
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    
+    /* 기본 버튼 (하늘색 -> 남색 호버) */
+    button { 
+      width: 100%; 
+      padding: 14px; 
+      background-color: #3b82f6; /* 하늘색 */
+      color: white; 
+      border: none; 
+      border-radius: 10px; 
+      font-weight: bold; 
+      cursor: pointer; 
+      font-size: 1.05em; 
+      transition: background-color 0.2s; 
+    }
+    button:hover { 
+      background-color: #1A365D; /* 남색 */
+    }
+    
+    /* 카드 디자인 */
+    .card { 
+      background: #ffffff; 
+      padding: 20px; 
+      border-radius: 12px; 
+      margin-bottom: 15px; 
+      border: 1px solid #e2e8f0;
+      border-left: 5px solid #3b82f6; /* 하늘색 포인트 */
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03); 
+      position: relative; 
+    }
+    .badge { 
+      color: white; 
+      padding: 4px 10px; 
+      border-radius: 20px; 
+      font-size: 0.85em; 
+      margin-right: 5px; 
+      font-weight: 600;
+    }
+    .price-tag { 
+      float: right; 
+      font-weight: 800; 
+      color: #1A365D; /* 남색 */
+      font-size: 1.1em;
+    }
+    
+    /* 결제 버튼 (고스트 버튼 스타일) */
+    .pay-btn { 
+      background-color: transparent; 
+      color: #3b82f6; 
+      margin-top: 15px; 
+      padding: 12px; 
+      border-radius: 8px; 
+      border: 2px solid #3b82f6; 
+      font-weight: bold;
+    }
+    .pay-btn:hover { 
+      background-color: #3b82f6; 
+      color: #ffffff; 
+    }
+    .matched-badge { 
+      background-color: #f8fafc; 
+      color: #64748b; 
+      margin-top: 15px; 
+      padding: 12px; 
+      border-radius: 8px; 
+      text-align: center; 
+      font-weight: bold; 
+      display: block; 
+      border: 1px dashed #cbd5e1;
+    }
+    
+    /* DRT 투표 버튼 */
+    .drt-vote { 
+      float: right; 
+      background: #e0f2fe; 
+      color: #1A365D; 
+      padding: 8px 14px; 
+      border-radius: 8px; 
+      font-weight: bold; 
+      cursor: pointer; 
+      font-size: 0.9em; 
+      border: 1px solid #bae6fd;
+      width: auto;
+      margin-top: -5px;
+    }
+    .drt-vote:hover { 
+      background: #bae6fd; 
+    }
+    
+    /* 결제 모달 팝업 디자인 */
+    .modal { display: none; position: fixed; z-index: 10; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(15, 23, 42, 0.6); }
+    .modal-content { 
+      background-color: white; 
+      margin: 40% auto; 
+      padding: 30px 25px; 
+      border-radius: 16px; 
+      width: 80%; 
+      max-width: 350px; 
+      text-align: center; 
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2); 
+      border-top: 6px solid #1A365D; /* 상단 남색 포인트 */
+    }
+    .modal-content h3 { margin-top: 0; color: #1A365D; font-weight: 800; }
+    .pay-action-btn { background-color: #1A365D; color: white; padding: 14px; margin-top: 20px; border-radius: 10px; }
+    .cancel-btn { background-color: #f1f5f9; color: #64748b; margin-top: 8px; border: 1px solid #e2e8f0; }
+    .cancel-btn:hover { background-color: #e2e8f0; color: #334155; }
+    
+    h3 { color: #1A365D; font-size: 1.1em; border-bottom: 2px solid #e0f2fe; padding-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>지하철 올 때까지 우리가 뭉친다 🚐</h2>
+    <p class="subtitle">주민 주도형 카풀 & DRT 셔틀 매칭 플랫폼</p>
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('carpool')">우리 단지 카풀 매칭</div>
+      <div class="tab" onclick="switchTab('drt')">DRT 노선 제안/투표</div>
+    </div>
+
+    <div id="carpool-section" class="section active">
+      <select id="cp-type">
+        <option value="태워줄게요 (운전자)">🚗 태워줄게요 (운전자)</option>
+        <option value="태워주세요 (탑승자)">🙋 태워주세요 (탑승자)</option>
+      </select>
+      <input type="text" id="cp-start" placeholder="출발지 (예: 101동 앞)">
+      <input type="text" id="cp-dest" placeholder="도착 지하철역 (예: 강남역)">
+      <input type="time" id="cp-time">
+      <input type="number" id="cp-price" placeholder="희망 요금 (예: 3000)">
+      <input type="text" id="cp-contact" placeholder="오픈채팅방 링크 또는 전화번호">
+      <button onclick="submitCarpool()">카풀 등록하기</button>
+
+      <h3 style="margin-top: 35px;">최근 카풀 요청</h3>
+      <div id="carpool-list"></div>
+    </div>
+
+    <div id="drt-section" class="section">
+      <p style="font-size: 0.9em; color:#64748b; line-height: 1.5; margin-bottom: 20px;">
+        주민들이 자주 이동하는 경로를 제안해주세요.<br>수요가 많은 노선은 가상 셔틀버스로 우선 배차 검토됩니다!
+      </p>
+      <input type="text" id="drt-start" placeholder="출발지 (예: 아파트 정문)">
+      <input type="text" id="drt-dest" placeholder="도착지 (예: 판교 테크노밸리)">
+      <button onclick="submitDRT()">노선 제안하기</button>
+
+      <h3 style="margin-top: 35px;">🔥 수요 응답형 노선 랭킹</h3>
+      <div id="drt-list"></div>
+    </div>
+  </div>
+
+  <div id="paymentModal" class="modal">
+    <div class="modal-content">
+      <h3>간편 송금 및 매칭</h3>
+      <p style="margin: 20px 0;">결제 금액: <strong id="modal-price" style="font-size: 1.4em; color: #3b82f6;"></strong><strong style="font-size: 1.2em; color: #1A365D;">원</strong></p>
+      <p style="font-size: 0.8em; color: #64748b; line-height: 1.4;">* 결제된 금액은 플랫폼에 안전하게 보관되며, 탑승 완료 후 상대방에게 전달됩니다.</p>
+      <button class="pay-action-btn" onclick="processPayment()">결제하고 매칭 확정하기</button>
+      <button class="cancel-btn" onclick="closeModal()">취소</button>
+    </div>
+  </div>
+
+  <script>
+    let currentPaymentId = null;
+
+    // 시연을 위해 비어있을 때 가짜 데이터 채워넣기
+    if (!localStorage.getItem('carpoolData')) {
+        localStorage.setItem('carpoolData', JSON.stringify([
+            {id: 1, type: '태워줄게요 (운전자)', start: '105동 정문', dest: '판교역', time: '08:15', price: '3000', contact: '010-XXXX-XXXX', matched: false},
+            {id: 2, type: '태워주세요 (탑승자)', start: '102동 앞', dest: '강남역', time: '07:50', price: '4000', contact: '카카오 오픈채팅 링크', matched: true}
+        ]));
+    }
+    if (!localStorage.getItem('drtData')) {
+        localStorage.setItem('drtData', JSON.stringify([
+            {start: '정문 버스정류장', dest: '강남역 4번출구', votes: 15},
+            {start: '후문 상가 앞', dest: '양재역', votes: 8}
+        ]));
+    }
+
+    // 탭 전환 기능
+    function switchTab(tab) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      
+      if(tab === 'carpool') {
+        document.querySelectorAll('.tab')[0].classList.add('active');
+        document.getElementById('carpool-section').classList.add('active');
+      } else {
+        document.querySelectorAll('.tab')[1].classList.add('active');
+        document.getElementById('drt-section').classList.add('active');
+      }
+    }
+
+    // 카풀 데이터 불러오기
+    function loadCarpool() {
+        let data = JSON.parse(localStorage.getItem('carpoolData')) || [];
+        let html = '';
+        
+        [...data].reverse().forEach(row => {
+            // 자바스크립트 컬러 처리 (운전자: 남색, 탑승자: 하늘색)
+            let badgeColor = row.type.includes('운전자') ? '#1A365D' : '#3b82f6';
+            let priceText = Number(row.price).toLocaleString() + '원';
+            
+            let actionBtn = '';
+            if (row.matched) {
+                actionBtn = `<span class="matched-badge">✅ 매칭 완료</span>`;
+            } else {
+                actionBtn = `<button class="pay-btn" onclick="openPayment(${row.id}, '${row.price}')">💳 결제 및 매칭하기</button>`;
+            }
+
+            html += `<div class="card">
+                      <span class="price-tag">${priceText}</span>
+                      <span class="badge" style="background:${badgeColor}">${row.type}</span>
+                      <div style="margin-top: 15px; line-height: 1.6;">
+                        <strong style="color:#1A365D;">⏰ ${row.time} 출발</strong><br>
+                        📍 ${row.start} &nbsp;➡️&nbsp; 🚩 ${row.dest}<br>
+                        <small style="color:#64748b;">연락처: ${row.matched ? row.contact : '매칭 완료 시 공개됩니다'}</small>
+                      </div>
+                      ${actionBtn}
+                     </div>`;
+        });
+        document.getElementById('carpool-list').innerHTML = html || "<p style='text-align:center; color:#64748b;'>아직 등록된 카풀이 없습니다.</p>";
+    }
+
+    // 카풀 등록하기
+    function submitCarpool() {
+        let type = document.getElementById('cp-type').value;
+        let start = document.getElementById('cp-start').value;
+        let dest = document.getElementById('cp-dest').value;
+        let time = document.getElementById('cp-time').value;
+        let price = document.getElementById('cp-price').value;
+        let contact = document.getElementById('cp-contact').value;
+
+        if(!start || !dest || !time || !price || !contact) { alert("모든 항목을 입력해주세요!"); return; }
+
+        let data = JSON.parse(localStorage.getItem('carpoolData')) || [];
+        let newId = Date.now();
+        
+        data.push({id: newId, type, start, dest, time, price, contact, matched: false});
+        localStorage.setItem('carpoolData', JSON.stringify(data));
+        
+        // 입력창 초기화
+        document.getElementById('cp-start').value = '';
+        document.getElementById('cp-dest').value = '';
+        document.getElementById('cp-time').value = '';
+        document.getElementById('cp-price').value = '';
+        document.getElementById('cp-contact').value = '';
+        
+        loadCarpool();
+    }
+
+    // 결제 모달 열기
+    function openPayment(id, price) {
+        currentPaymentId = id;
+        document.getElementById('modal-price').innerText = Number(price).toLocaleString();
+        document.getElementById('paymentModal').style.display = 'block';
+    }
+
+    // 결제 모달 닫기
+    function closeModal() {
+        document.getElementById('paymentModal').style.display = 'none';
+        currentPaymentId = null;
+    }
+
+    // 가상 결제 처리 및 매칭 완료
+    function processPayment() {
+        let btn = document.querySelector('.pay-action-btn');
+        btn.innerText = "결제 진행 중...";
+        btn.style.backgroundColor = "#3b82f6"; // 처리중일 때 하늘색
+        btn.style.color = "white";
+
+        setTimeout(() => {
+            let data = JSON.parse(localStorage.getItem('carpoolData')) || [];
+            
+            for(let i=0; i<data.length; i++) {
+                if(data[i].id === currentPaymentId) {
+                    data[i].matched = true;
+                    break;
+                }
+            }
+            localStorage.setItem('carpoolData', JSON.stringify(data));
+            
+            alert("결제가 성공적으로 완료되었습니다! 연락처가 공개됩니다.");
+            
+            // 모달 초기화 및 닫기
+            btn.innerText = "결제하고 매칭 확정하기";
+            btn.style.backgroundColor = "#1A365D"; // 원래 남색으로 복구
+            closeModal();
+            loadCarpool();
+            
+        }, 1000);
+    }
+
+    // DRT 노선 불러오기
+    function loadDRT() {
+        let data = JSON.parse(localStorage.getItem('drtData')) || [];
+        data.sort((a, b) => b.votes - a.votes);
+        
+        let html = '';
+        data.forEach(row => {
+            html += `<div class="card" style="border-left: 5px solid #1A365D;">
+                      <button class="drt-vote" onclick="voteDRT('${row.start}', '${row.dest}')">👍 투표 (${row.votes})</button>
+                      <div style="line-height: 1.6;">
+                        📍 ${row.start}<br>
+                        🚩 ${row.dest}
+                      </div>
+                     </div>`;
+        });
+        document.getElementById('drt-list').innerHTML = html || "<p style='text-align:center; color:#64748b;'>아직 제안된 노선이 없습니다.</p>";
+    }
+
+    // DRT 노선 제안하기
+    function submitDRT() {
+        let start = document.getElementById('drt-start').value;
+        let dest = document.getElementById('drt-dest').value;
+
+        if(!start || !dest) { alert("출발지와 도착지를 입력해주세요!"); return; }
+
+        let data = JSON.parse(localStorage.getItem('drtData')) || [];
+        let exists = false;
+        
+        for(let i=0; i<data.length; i++){
+            if(data[i].start === start && data[i].dest === dest) {
+                data[i].votes++;
+                exists = true;
+                break;
+            }
+        }
+        if(!exists) { data.push({start, dest, votes: 1}); }
+        
+        localStorage.setItem('drtData', JSON.stringify(data));
+        document.getElementById('drt-start').value = '';
+        document.getElementById('drt-dest').value = '';
+        loadDRT();
+    }
+
+    // DRT 투표하기
+    function voteDRT(start, dest) {
+        let data = JSON.parse(localStorage.getItem('drtData')) || [];
+        for(let i=0; i<data.length; i++){
+            if(data[i].start === start && data[i].dest === dest) {
+                data[i].votes++;
+                break;
+            }
+        }
+        localStorage.setItem('drtData', JSON.stringify(data));
+        loadDRT();
+    }
+
+    // 초기 화면 로딩
+    window.onload = function() {
+        loadCarpool();
+        loadDRT();
+    }
+  </script>
+</body>
+</html>
