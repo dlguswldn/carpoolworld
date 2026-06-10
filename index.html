@@ -194,12 +194,12 @@
 <body>
 
   <div class="container">
-    <h2>지하철 올 때까지 우리가 뭉친다 🚐</h2>
-    <p class="subtitle">주민 주도형 카풀 & DRT 셔틀 매칭 플랫폼</p>
+    <h2>Carpool World </h2>
+    <p class="subtitle">우리 단지 카풀 매칭 & DRT 노선 제안 플랫폼</p>
 
     <div class="tabs">
       <div class="tab active" onclick="switchTab('carpool')">우리 단지 카풀 매칭</div>
-      <div class="tab" onclick="switchTab('drt')">DRT 노선 제안/투표</div>
+      <div class="tab" onclick="switchTab('drt')">DRT 노선 제안 및 투표</div>
     </div>
 
     <div id="carpool-section" class="section active">
@@ -211,7 +211,7 @@
       <input type="text" id="cp-dest" placeholder="도착 지하철역 (예: 강남역)">
       <input type="time" id="cp-time">
       <input type="number" id="cp-price" placeholder="희망 요금 (예: 3000)">
-      <input type="text" id="cp-contact" placeholder="오픈채팅방 링크 또는 전화번호">
+      <input type="text" id="cp-contact" placeholder="이메일 또는 전화번호">
       <button onclick="submitCarpool()">카풀 등록하기</button>
 
       <h3 style="margin-top: 35px;">최근 카풀 요청</h3>
@@ -220,13 +220,13 @@
 
     <div id="drt-section" class="section">
       <p style="font-size: 0.9em; color:#64748b; line-height: 1.5; margin-bottom: 20px;">
-        주민들이 자주 이동하는 경로를 제안해주세요.<br>수요가 많은 노선은 가상 셔틀버스로 우선 배차 검토됩니다!
+        주민들이 자주 이동하는 경로를 제안해주세요.<br>수요가 많은 노선은 셔틀버스 우선 배차 검토됩니다!
       </p>
       <input type="text" id="drt-start" placeholder="출발지 (예: 아파트 정문)">
-      <input type="text" id="drt-dest" placeholder="도착지 (예: 판교 테크노밸리)">
+      <input type="text" id="drt-dest" placeholder="도착지 (예: 고양국제고등학교)">
       <button onclick="submitDRT()">노선 제안하기</button>
 
-      <h3 style="margin-top: 35px;">🔥 수요 응답형 노선 랭킹</h3>
+      <h3 style="margin-top: 35px;">🔥 노선 투표 현황</h3>
       <div id="drt-list"></div>
     </div>
   </div>
@@ -235,7 +235,7 @@
     <div class="modal-content">
       <h3>간편 송금 및 매칭</h3>
       <p style="margin: 20px 0;">결제 금액: <strong id="modal-price" style="font-size: 1.4em; color: #3b82f6;"></strong><strong style="font-size: 1.2em; color: #1A365D;">원</strong></p>
-      <p style="font-size: 0.8em; color: #64748b; line-height: 1.4;">* 결제된 금액은 플랫폼에 안전하게 보관되며, 탑승 완료 후 상대방에게 전달됩니다.</p>
+      <p style="font-size: 0.8em; color: #64748b; line-height: 1.4;">* 결제된 금액은 탑승 완료 후 상대방에게 전달됩니다.</p>
       <button class="pay-action-btn" onclick="processPayment()">결제하고 매칭 확정하기</button>
       <button class="cancel-btn" onclick="closeModal()">취소</button>
     </div>
@@ -247,14 +247,14 @@
     // 시연을 위해 비어있을 때 가짜 데이터 채워넣기
     if (!localStorage.getItem('carpoolData')) {
         localStorage.setItem('carpoolData', JSON.stringify([
-            {id: 1, type: '태워줄게요 (운전자)', start: '105동 정문', dest: '판교역', time: '08:15', price: '3000', contact: '010-XXXX-XXXX', matched: false},
-            {id: 2, type: '태워주세요 (탑승자)', start: '102동 앞', dest: '강남역', time: '07:50', price: '4000', contact: '카카오 오픈채팅 링크', matched: true}
+            {id: 1, type: '태워줄게요 (운전자)', start: '마두역', dest: '위시티 블루밍 3단지 정문', time: '08:15', price: '3000', contact: '010-0000-0000', matched: false},
+            {id: 2, type: '태워주세요 (탑승자)', start: '김포 한강메트로자이 1단지 정문', dest: '고양국제고등학교', time: '07:50', price: '4000', contact: 'suehangstop@ggg.hs.kr', matched: true}
         ]));
     }
     if (!localStorage.getItem('drtData')) {
         localStorage.setItem('drtData', JSON.stringify([
-            {start: '정문 버스정류장', dest: '강남역 4번출구', votes: 15},
-            {start: '후문 상가 앞', dest: '양재역', votes: 8}
+            {start: '고양국제고등학교', dest: '마두역', votes: 7},
+            {start: '고양국제고등학교', dest: '백석역', votes: 6}
         ]));
     }
 
@@ -312,7 +312,7 @@
         let price = document.getElementById('cp-price').value;
         let contact = document.getElementById('cp-contact').value;
 
-        if(!start || !dest || !time || !price || !contact) { alert("모든 항목을 입력해주세요!"); return; }
+        if(!start || !dest || !time || !price || !contact) { alert("모든 항목을 입력해주세요"); return; }
 
         let data = JSON.parse(localStorage.getItem('carpoolData')) || [];
         let newId = Date.now();
